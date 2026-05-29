@@ -1,0 +1,55 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe User, type: :model do
+  describe 'validations' do
+    it { should validate_presence_of(:idfa) }
+    it { should validate_presence_of(:ban_status) }
+
+    describe 'uniqueness of idfa' do
+			let!(:existing_user) { create(:user) }
+
+			it 'fails when idfa is not unique' do
+				new_user = build(:user, idfa: existing_user.idfa)
+
+				expect(new_user).not_to be_valid
+				expect(new_user.errors[:idfa]).to include('has already been taken')
+			end
+		end
+  end
+
+  describe 'enum ban_status' do
+		let(:user) { build(:user) }
+
+		it do
+			should define_enum_for(:ban_status)
+				.backed_by_column_of_type(:string)
+				.with_values(not_banned: "not_banned", banned: "banned")
+				.with_prefix(true)
+		end
+
+    it 'defaults to not_banned' do
+      expect(user.ban_status).to eq("not_banned")
+    end
+
+    it 'allows setting banned status' do
+      user = build(:user, ban_status: "banned")
+
+      expect(user.ban_status).to eq("banned")
+    end
+
+		it 'can update ban_status' do
+			user.ban_status = "banned"
+
+			expect(user.ban_status).to eq("banned")
+		end
+
+		it 'fails with nil ban_status' do
+			user = build(:user, ban_status: nil)
+
+			expect(user).not_to be_valid
+			expect(user.errors[:ban_status]).to include("can't be blank")
+		end
+  end
+end
