@@ -38,6 +38,10 @@ gem "thruster", require: false
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
+  gem "byebug", platforms: %i[ mri mingw x64_mingw ], require: "byebug"
+
+  # gem 'annotate'
+  gem 'annot8', '~> 1.0', '>= 1.0.1'
 
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
   gem "brakeman", require: false
@@ -46,4 +50,9 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 end
 
-
+group :test do
+  gem 'rspec-rails'
+  gem 'rspec-rake'
+  gem 'factory_bot_rails'
+  gem 'shoulda-matchers'
+end
