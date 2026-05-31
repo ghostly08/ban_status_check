@@ -21,4 +21,5 @@ Things you may want to cover:
 
 * Deployment instructions
 
-* ...
+* Redis white listed countries:
+"US", "CA", "GB", "ES", "FR", "IT", "AL"

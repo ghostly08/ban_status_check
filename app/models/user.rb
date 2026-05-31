@@ -22,7 +22,18 @@ class User < ApplicationRecord
 		banned: "banned"
 	}, prefix: true
 
+	def ban_if_country_not_whitelisted!(country_code)
+		return if whithelisted_countries?(country_code)
+	
+		update!(ban_status: 'banned')
+		Rails.logger.info("User #{idfa} banned due to non-whitelisted country: #{country_code}")
+	end
+
 	private
+
+	def whithelisted_countries?(country_code)
+		$redis.sismember('whitelisted_countries', country_code)
+	end
 
 	def validate_uuid_format
 		unless idfa =~ /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
