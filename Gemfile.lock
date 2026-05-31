@@ -151,6 +151,8 @@ GEM
     minitest (6.0.6)
       drb (~> 2.0)
       prism (~> 1.5)
+    mock_redis (0.54.0)
+      redis (~> 5)
     msgpack (1.8.1)
     net-imap (0.6.4)
       date
@@ -250,6 +252,10 @@ GEM
       erb
       psych (>= 4.0.0)
       tsort
+    redis (5.4.1)
+      redis-client (>= 0.22.0)
+    redis-client (0.29.0)
+      connection_pool
     regexp_parser (2.12.0)
     reline (0.6.3)
       io-console (~> 0.5)
@@ -370,9 +376,11 @@ DEPENDENCIES
   debug
   factory_bot_rails
   kamal
+  mock_redis
   pg (~> 1.1)
   puma (>= 5.0)
   rails (~> 8.0.0)
+  redis
   rspec-rails
   rspec-rake
   rubocop-rails-omakase
