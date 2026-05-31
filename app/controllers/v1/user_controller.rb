@@ -1,0 +1,30 @@
+class V1::UserController < ApplicationController
+  before_action :set_user
+  rescue_from ArgumentError, with: :handle_bad_request
+
+  def check_status
+    Rails.logger.info("Checking status for user #{@user.idfa}")
+
+    @user.rooted_device = params[:rooted_device]
+    @user.update!(user_params)
+    
+    render json: { ban_status: @user.ban_status }
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+  
+  private
+  
+  def set_user
+    raise ArgumentError, "idfa is required" if params[:idfa].blank?
+    @user = User.find_or_create_by(idfa: params[:idfa])
+  end
+
+  def handle_bad_request(exception)
+    render json: { error: exception.message }, status: :bad_request
+  end
+
+  def user_params
+    params.permit(:idfa)
+  end
+end
