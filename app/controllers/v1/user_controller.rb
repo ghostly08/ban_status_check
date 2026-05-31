@@ -1,9 +1,14 @@
 class V1::UserController < ApplicationController
   before_action :set_user
+  before_action :fetch_country_code_from_headers
   rescue_from ArgumentError, with: :handle_bad_request
+
+  attr_reader :country_code
 
   def check_status
     Rails.logger.info("Checking status for user #{@user.idfa}")
+
+    @user.ban_if_country_not_whitelisted!(country_code)
 
     @user.rooted_device = params[:rooted_device]
     @user.update!(user_params)
@@ -18,6 +23,11 @@ class V1::UserController < ApplicationController
   def set_user
     raise ArgumentError, "idfa is required" if params[:idfa].blank?
     @user = User.find_or_create_by(idfa: params[:idfa])
+  end
+
+  def fetch_country_code_from_headers
+    @country_code = request.headers['CF-IPCountry']
+    raise ArgumentError, "CF-IPCountry header is required" if country_code.blank?
   end
 
   def handle_bad_request(exception)

@@ -58,4 +58,21 @@ RSpec.describe User, type: :model do
 			expect(user.errors[:ban_status]).to include("can't be blank")
 		end
   end
+
+	describe 'ban_if_country_not_whitelisted!' do
+		let(:user) { create(:user) }
+		let(:country_code) { 'US' }
+
+		it 'does not ban the user if the country is whitelisted' do
+			user.ban_if_country_not_whitelisted!(country_code)
+
+			expect(user.ban_status).to eq('not_banned')
+		end
+
+		it 'bans the user if the country is not whitelisted' do
+			user.ban_if_country_not_whitelisted!('CN')
+
+			expect(user.ban_status).to eq('banned')
+		end
+	end
 end

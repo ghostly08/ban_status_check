@@ -5,7 +5,7 @@ require 'rails_helper'
 RSpec.describe "V1::UserController", type: :request do
   describe "POST /v1/user/check_status" do
     let(:valid_idfa) { SecureRandom.uuid }
-    let(:headers) { { "CONTENT_TYPE" => "application/json" } }
+    let(:headers) { { "CONTENT_TYPE" => "application/json", "CF-IPCountry" => "US" } }
 
     subject(:check_status) { post "/v1/user/check_status", params: params, headers: headers }
 
@@ -74,6 +74,43 @@ RSpec.describe "V1::UserController", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(json_response["ban_status"]).to eq("banned")
+      end
+    end
+
+    describe "whitelisted countries" do
+      let(:params) { { idfa: valid_idfa, rooted_device: false }.to_json }
+
+      context "with a whitelisted country" do
+        let(:headers) { { "CONTENT_TYPE" => "application/json", "CF-IPCountry" => "US" } }
+  
+        it "does not ban the user" do
+          check_status
+  
+          expect(response).to have_http_status(:ok)
+          expect(json_response["ban_status"]).to eq("not_banned")
+        end
+      end
+  
+      context "with a non-whitelisted country" do
+        let(:headers) { { "CONTENT_TYPE" => "application/json", "CF-IPCountry" => "CN" } }
+
+        it "bans the user" do
+          check_status
+  
+          expect(response).to have_http_status(:ok)
+          expect(json_response["ban_status"]).to eq("banned")
+        end
+      end
+
+      context "when a empty whitelisted country" do
+        let(:headers) { { "CONTENT_TYPE" => "application/json", "CF-IPCountry" => "" } }
+
+        it "raise an error" do
+          check_status
+  
+          expect(response).to have_http_status(:bad_request)
+          expect(json_response["error"]).to eq("CF-IPCountry header is required")
+        end
       end
     end
   end
