@@ -60,6 +60,22 @@ RSpec.describe "V1::UserController", type: :request do
         expect(json_response["error"]).to include("is not a valid UUID format")
       end
     end
+
+    context "when the user has a rooted device" do
+      let(:params) do
+        {
+          idfa: valid_idfa,
+          rooted_device: true
+        }.to_json
+      end
+
+      it "returns the user with ban_status banned" do
+        check_status
+
+        expect(response).to have_http_status(:ok)
+        expect(json_response["ban_status"]).to eq("banned")
+      end
+    end
   end
 
   def json_response

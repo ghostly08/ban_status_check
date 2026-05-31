@@ -7,14 +7,20 @@ RSpec.describe User, type: :model do
     it { should validate_presence_of(:idfa) }
     it { should validate_presence_of(:ban_status) }
 
-    describe 'uniqueness of idfa' do
-			let!(:existing_user) { create(:user) }
-
+    describe 'idfa number validations' do
 			it 'fails when idfa is not unique' do
+				existing_user = create(:user)
 				new_user = build(:user, idfa: existing_user.idfa)
 
 				expect(new_user).not_to be_valid
 				expect(new_user.errors[:idfa]).to include('has already been taken')
+			end
+			
+			it 'fails with wrong idfa format' do
+				new_user = build(:user, idfa: "1234")
+	
+				expect(new_user).not_to be_valid
+				expect(new_user.errors[:idfa]).to include('is not a valid UUID format')
 			end
 		end
   end

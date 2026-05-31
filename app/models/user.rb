@@ -9,19 +9,31 @@
 #  updated_at :datetime         not null
 #
 class User < ApplicationRecord
-	before_validation :validate_uuid_format
-
 	validates :idfa, presence: true, uniqueness: true
 	validates :ban_status, presence: true
+
+	before_validation :validate_uuid_format
+	before_save :ban_if_rooted_device!
+
+	attr_accessor :rooted_device
 
 	enum :ban_status, {
 		not_banned: "not_banned",
 		banned: "banned"
 	}, prefix: true
 
+	private
+
 	def validate_uuid_format
 		unless idfa =~ /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
 			errors.add(:idfa, "is not a valid UUID format")
 		end
+	end
+
+	def ban_if_rooted_device!
+		return if ban_status_banned? || !rooted_device
+
+		update!(ban_status: "banned")
+		Rails.logger.info("User #{idfa} banned as rooted device user")
 	end
 end

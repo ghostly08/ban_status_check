@@ -1,11 +1,11 @@
 class V1::UserController < ApplicationController
-  before_action :set_user, only: [:check_status]
+  before_action :set_user
   rescue_from ArgumentError, with: :handle_bad_request
 
   def check_status
     Rails.logger.info("Checking status for user #{@user.idfa}")
 
-    @rooted_device = params[:rooted_device]
+    @user.rooted_device = params[:rooted_device]
     @user.update!(user_params)
     
     render json: { ban_status: @user.ban_status }
