@@ -1,6 +1,6 @@
 class V1::UserController < ApplicationController
-  before_action :set_user
-  before_action :fetch_country_code_from_headers
+  before_action :set_user, :fetch_country_code_from_headers, :get_vpn_api_response
+
   rescue_from ArgumentError, with: :handle_bad_request
 
   attr_reader :country_code
@@ -28,6 +28,12 @@ class V1::UserController < ApplicationController
   def fetch_country_code_from_headers
     @country_code = request.headers['CF-IPCountry']
     raise ArgumentError, "CF-IPCountry header is required" if country_code.blank?
+  end
+
+  def get_vpn_api_response
+    ip_address = request.remote_ip
+
+    @vpn_response = VpnapiService::Client.call(ip_address)
   end
 
   def handle_bad_request(exception)
