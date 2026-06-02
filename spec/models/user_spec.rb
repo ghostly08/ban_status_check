@@ -25,6 +25,10 @@ RSpec.describe User, type: :model do
 		end
   end
 
+	describe 'associations' do
+		it { should have_many(:integrity_logs) }
+	end
+
   describe 'enum ban_status' do
 		let(:user) { build(:user) }
 
