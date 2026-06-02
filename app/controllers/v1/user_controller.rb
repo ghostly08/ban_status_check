@@ -33,7 +33,7 @@ class V1::UserController < ApplicationController
   def get_vpn_api_response
     ip_address = request.remote_ip
 
-    @vpn_response = VpnapiService::Client.call(ip_address)
+    @user.vpn_response = VpnapiService::Client.call(ip_address)
   end
 
   def handle_bad_request(exception)

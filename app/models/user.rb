@@ -14,8 +14,9 @@ class User < ApplicationRecord
 
 	before_validation :validate_uuid_format
 	before_save :ban_if_rooted_device!
+	before_save :ban_if_tor_or_vpn!
 
-	attr_accessor :rooted_device
+	attr_accessor :rooted_device, :vpn_response
 
 	enum :ban_status, {
 		not_banned: "not_banned",
@@ -23,7 +24,7 @@ class User < ApplicationRecord
 	}, prefix: true
 
 	def ban_if_country_not_whitelisted!(country_code)
-		return if whithelisted_countries?(country_code)
+		return if whithelisted_countries?(country_code) || ban_status_banned?
 	
 		update!(ban_status: 'banned')
 		Rails.logger.info("User #{idfa} banned due to non-whitelisted country: #{country_code}")
@@ -46,5 +47,16 @@ class User < ApplicationRecord
 
 		update!(ban_status: "banned")
 		Rails.logger.info("User #{idfa} banned as rooted device user")
+	end
+
+	def ban_if_tor_or_vpn!
+		return if ban_status_banned?
+
+		is_tor_or_vpn = vpn_response
+
+		if is_tor_or_vpn
+      update!(ban_status: "banned")
+      Rails.logger.info("User #{idfa} banned as Tor/VPN user")
+    end
 	end
 end

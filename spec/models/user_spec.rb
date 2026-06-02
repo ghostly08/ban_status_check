@@ -75,4 +75,43 @@ RSpec.describe User, type: :model do
 			expect(user.ban_status).to eq('banned')
 		end
 	end
+
+	describe 'tor or vpn' do
+		let(:user) { create(:user) }
+
+		before do
+			allow(user).to receive(:vpn_response).and_return(vpn_response)
+		end
+		
+		context 'when vpn_response is true' do
+			let(:vpn_response) { true }
+
+			it 'bans the user when is tor or vpn' do
+				user.send(:ban_if_tor_or_vpn!)
+	
+				expect(user.reload.ban_status).to eq('banned')
+			end
+		end
+
+		context 'when vpn_response is false' do
+			let(:vpn_response) { false }
+
+			it 'does not ban the user' do
+				user.send(:ban_if_tor_or_vpn!)
+
+				expect(user.reload.ban_status).to eq('not_banned')
+			end
+		end
+
+		context 'when the user is already banned' do
+			let(:user) { create(:user, :banned) }
+			let(:vpn_response) { false }
+
+			it 'does not ban the user' do
+				user.send(:ban_if_tor_or_vpn!)
+
+				expect(user.reload.ban_status).to eq('banned')
+			end
+		end
+	end
 end
