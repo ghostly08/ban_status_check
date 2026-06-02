@@ -18,8 +18,6 @@ class User < ApplicationRecord
 	before_save :ban_if_rooted_device!
 	before_save :ban_if_tor_or_vpn!
 
-	# after_create :create_integrity_log
-
 	attr_accessor :rooted_device, :vpn_response
 
 	enum :ban_status, {
