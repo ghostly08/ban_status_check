@@ -3,17 +3,19 @@ class V1::UserController < ApplicationController
 
   rescue_from ArgumentError, with: :handle_bad_request
 
-  attr_reader :country_code
+  attr_reader :user, :country_code, :ip_address, :vpn_response
 
   def check_status
-    Rails.logger.info("Checking status for user #{@user.idfa}")
+    Rails.logger.info("Checking status for user #{user.idfa}")
 
-    @user.ban_if_country_not_whitelisted!(country_code)
+    user.ban_if_country_not_whitelisted!(country_code)
 
-    @user.rooted_device = params[:rooted_device]
-    @user.update!(user_params)
+    user.rooted_device = params[:rooted_device]
+    user.update!(user_params)
+
+    create_integrity_log
     
-    render json: { ban_status: @user.ban_status }
+    render json: { ban_status: user.ban_status }
   rescue ActiveRecord::RecordInvalid => e
     render json: { error: e.message }, status: :unprocessable_entity
   end
@@ -31,10 +33,15 @@ class V1::UserController < ApplicationController
   end
 
   def get_vpn_api_response
-    ip_address = request.remote_ip
+    @ip_address = request.remote_ip
 
-    @user.vpn_response = VpnapiService::Client.call(ip_address)
+    user.vpn_response = VpnapiService::Client.call(ip_address)
+    @vpn_response = user.vpn_response
   end
+  
+  def create_integrity_log
+		IntegrityLogService.call(user, ip_address, country_code, vpn_response)
+	end
 
   def handle_bad_request(exception)
     render json: { error: exception.message }, status: :bad_request
