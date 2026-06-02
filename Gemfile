@@ -33,6 +33,12 @@ gem "kamal", require: false
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
+# Send HTTP requests
+gem 'faraday'
+
+# Load secrets to ENV
+gem 'figaro'
+
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 # gem "image_processing", "~> 1.2"
 
@@ -60,4 +66,5 @@ group :test do
   gem 'factory_bot_rails'
   gem 'shoulda-matchers'
   gem 'mock_redis'
+  gem 'webmock'
 end

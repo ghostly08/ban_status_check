@@ -9,6 +9,10 @@ RSpec.describe "V1::UserController", type: :request do
 
     subject(:check_status) { post "/v1/user/check_status", params: params, headers: headers }
 
+    before do
+      allow(VpnapiService::Client).to receive(:call).and_return(false)
+    end  
+
     context "with valid params" do
       let(:params) do
         {
