@@ -9,12 +9,16 @@
 #  updated_at :datetime         not null
 #
 class User < ApplicationRecord
+	has_many :integrity_logs
+
 	validates :idfa, presence: true, uniqueness: true
 	validates :ban_status, presence: true
 
 	before_validation :validate_uuid_format
 	before_save :ban_if_rooted_device!
 	before_save :ban_if_tor_or_vpn!
+
+	# after_create :create_integrity_log
 
 	attr_accessor :rooted_device, :vpn_response
 
